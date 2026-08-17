@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MarketWork — Sistema de Marketing para Pequenas Empresas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#04070d; --bg2:#070c17; --panel:#0a1120; --panel2:#0e1830; --line:#1b294a;
+  --blue:#2f7cff; --blue2:#57a0ff; --cyan:#4fd8ff; --deep:#0b2d6b;
+  --white:#f4f8ff; --muted:#93a4c4; --ok:#2fd48a; --warn:#ffc46b;
+  --grad:linear-gradient(135deg,var(--blue),var(--cyan));
+  --r:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--black);color:var(--white);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,.num,.brand{font-family:Sora,sans-serif;letter-spacing:-.02em}
+button,input,select,textarea{font-family:inherit}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+/* SIDEBAR */
+aside{background:linear-gradient(180deg,#070d1a,#04070d);border-right:1px solid var(--line);padding:20px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin-bottom:6px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--grad);position:relative;box-shadow:0 0 22px rgba(47,124,255,.5)}
+.logo::after{content:"";position:absolute;inset:9px 8px auto 8px;height:3px;border-radius:2px;background:#04070d}
+.logo::before{content:"";position:absolute;inset:auto 8px 9px 8px;height:6px;border-radius:2px;background:#04070d;opacity:.7}
+.biz{font-size:11.5px;color:var(--muted);margin:0 0 18px 40px}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:1px solid transparent;color:var(--muted);
+  padding:10px 12px;border-radius:11px;font-size:13.5px;font-weight:600;cursor:pointer;text-align:left;margin-bottom:4px;transition:.18s}
+.navbtn:hover{color:var(--white);background:rgba(47,124,255,.08)}
+.navbtn.on{color:var(--white);background:rgba(47,124,255,.14);border-color:var(--line)}
+.navbtn svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:2}
+.navbtn.on svg{color:var(--blue2)}
+.sechead{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#5b6f95;margin:20px 0 8px 12px}
+.side-card{margin-top:20px;border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(14,24,48,.55)}
+.side-card b{font-size:12.5px;font-family:Sora}
+.side-card p{margin:6px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+/* MAIN */
+main{padding:26px 30px 70px;max-width:1220px}
+.top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.top h1{font-size:27px;margin:0 0 4px}
+.top p{margin:0;color:var(--muted);font-size:13.5px}
+.top .right{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:11px;font-weight:700;font-size:13px;
+  cursor:pointer;border:1px solid var(--line);background:rgba(14,24,48,.7);color:var(--white);transition:.18s}
+.btn:hover{border-color:var(--blue)}
+.btn.p{background:var(--grad);color:#04070d;border-color:transparent;box-shadow:0 12px 30px -14px rgba(47,124,255,.9)}
+.btn.p:hover{transform:translateY(-1px)}
+.btn.sm{padding:7px 12px;font-size:12px;border-radius:9px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:linear-gradient(180deg,rgba(14,24,48,.85),rgba(8,13,26,.9));border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h3{margin:0 0 4px;font-size:15.5px}
+.card .sub{margin:0 0 14px;color:var(--muted);font-size:12.5px;line-height:1.55}
+.stat .num{font-size:29px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.stat small{display:block;color:var(--muted);font-size:11.5px;margin-top:4px}
+.delta{font-size:11px;color:var(--ok);margin-top:6px}
+.bar{height:8px;border-radius:99px;background:#111d36;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .5s}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+  color:var(--blue2);background:rgba(47,124,255,.08)}
+.chip.ok{color:var(--ok);border-color:rgba(47,212,138,.35);background:rgba(47,212,138,.09)}
+.chip.warn{color:var(--warn);border-color:rgba(255,196,107,.3);background:rgba(255,196,107,.08)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:13.5px;font-family:Sora;font-weight:600}
+.row .t span{font-size:12px;color:var(--muted)}
+input[type=checkbox]{appearance:none;width:20px;height:20px;border-radius:7px;border:1.6px solid var(--line);background:#0a1120;cursor:pointer;flex:none;position:relative;transition:.15s}
+input[type=checkbox]:checked{background:var(--grad);border-color:transparent}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:6.5px;top:3px;width:5px;height:10px;border:solid #04070d;border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
+.done b{text-decoration:line-through;color:var(--muted)}
+label.f{display:block;font-size:11.5px;color:var(--muted);margin:0 0 6px}
+.inp,select,textarea{width:100%;background:#070d1a;border:1px solid var(--line);border-radius:11px;color:var(--white);
+  padding:10px 12px;font-size:13px;outline:none}
+.inp:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:96px;resize:vertical;line-height:1.55}
+.field{margin-bottom:12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px}
+.cal .dow{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;text-align:center;padding-bottom:4px}
+.day{border:1px solid var(--line);border-radius:12px;min-height:92px;padding:8px;background:rgba(7,13,26,.7);font-size:11px;position:relative}
+.day.today{border-color:var(--blue);box-shadow:0 0 0 1px rgba(47,124,255,.35) inset}
+.day .d{color:var(--muted);font-weight:700;margin-bottom:6px}
+.pill{display:block;font-size:10px;padding:4px 6px;border-radius:7px;margin-bottom:4px;line-height:1.3;
+  background:rgba(47,124,255,.14);border:1px solid rgba(47,124,255,.3);color:#cfe2ff;cursor:pointer}
+.pill.rev{background:rgba(79,216,255,.12);border-color:rgba(79,216,255,.3);color:#cbf3ff}
+.pill.ad{background:rgba(255,196,107,.1);border-color:rgba(255,196,107,.28);color:#ffe0b0}
+.out{background:#070d1a;border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.65;white-space:pre-wrap;min-height:80px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-family:Sora;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);background:rgba(14,24,48,.85)}
+tbody tr:last-child td{border-bottom:0}
+td.pos{color:var(--ok);font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,17,32,.7);color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer}
+.tab.on{color:#04070d;background:var(--grad);border-color:transparent}
+.step{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);align-items:flex-start}
+.step:first-child{border-top:0}
+.step .n{width:26px;height:26px;border-radius:9px;background:rgba(47,124,255,.13);border:1px solid var(--line);color:var(--blue2);
+  display:grid;place-items:center;font-size:11.5px;font-family:Sora;font-weight:700;flex:none}
+.step b{display:block;font-size:14px;font-family:Sora;margin-bottom:3px}
+.step p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.55}
+.spark{display:flex;align-items:flex-end;gap:5px;height:70px;margin-top:12px}
+.spark i{flex:1;background:var(--grad);border-radius:4px 4px 0 0;opacity:.85}
+.hidden{display:none}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--panel2);border:1px solid var(--blue);color:var(--white);
+  padding:12px 16px;border-radius:12px;font-size:13px;box-shadow:0 20px 50px -20px #000;opacity:0;transform:translateY(10px);transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:none}
+.menu-btn{display:none}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;height:auto;display:none}
+  aside.open{display:block}
+  .menu-btn{display:inline-flex}
+  main{padding:18px 16px 60px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .cal{grid-template-columns:repeat(2,1fr)}
+  .cal .dow{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="side">
+  <div class="brand"><span class="logo"></span>MarketWork</div>
+  <p class="biz" id="bizName">Padaria Bela Vista</p>
+
+  <div class="sechead">Operação diária</div>
+  <button class="navbtn on" data-v="hoje"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Rotina de hoje</button>
+  <button class="navbtn" data-v="calendario"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Calendário</button>
+  <button class="navbtn" data-v="estudio"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>Estúdio de posts</button>
+
+  <div class="sechead">Crescimento</div>
+  <button class="navbtn" data-v="ads"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 001 1h3l6 4V6L7 10H4a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 6"/></svg>Anúncios locais</button>
+  <button class="navbtn" data-v="ecommerce"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.6a2 2 0 002-1.6L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>E-commerce</button>
+  <button class="navbtn" data-v="reputacao"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Reputação</button>
+  <button class="navbtn" data-v="nivel"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Nível do negócio</button>
+
+  <div class="sechead">Prova de valor</div>
+  <button class="navbtn" data-v="relatorio"><svg viewBox="0 0 24 24"><path d="M6 3h9l5 5v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v6h6M9 14h6M9 18h4"/></svg>Relatório do mês</button>
+  <button class="navbtn" data-v="config"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M20 12a8 8 0 00-.2-1.8l2-1.5-2-3.4-2.3 1a8 8 0 00-3-1.7L14 2h-4l-.5 2.6a8 8 0 00-3 1.7l-2.3-1-2 3.4 2 1.5A8 8 0 004 12c0 .6.1 1.2.2 1.8l-2 1.5 2 3.4 2.3-1a8 8 0 003 1.7L10 22h4l.5-2.6a8 8 0 003-1.7l2.3 1 2-3.4-2-1.5c.1-.6.2-1.2.2-1.8z"/></svg>Configurações</button>
+
+  <div class="side-card">
+    <b>Meta do mês</b>
+    <p id="sideGoal">—</p>
+    <div class="bar" style="margin-top:10px"><i id="sideBar" style="width:0%"></i></div>
+  </div>
+</aside>
+
+<main>
+  <div class="top">
+    <div>
+      <button class="btn sm menu-btn" id="menuBtn" style="margin-bottom:8px">☰ Menu</button>
+      <h1 id="vTitle">Rotina de hoje</h1>
+      <p id="vSub">10 minutos por dia para manter a empresa visível.</p>
+    </div>
+    <div class="right">
+      <span class="chip" id="streakChip">🔥 sequência: 0 dias</span>
+      <button class="btn sm" id="resetBtn">Reiniciar dados</button>
+    </div>
+  </div>
+
+  <!-- HOJE -->
+  <section id="v-hoje">
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="card stat"><div class="num" id="kTasks">0/0</div><small>tarefas do dia concluídas</small><div class="bar" style="margin-top:10px"><i id="kTasksBar" style="width:0%"></i></div></div>
+      <div class="card stat"><div class="num" id="kScore">0</div><small>índice de presença digital</small><div class="delta" id="kScoreDelta">—</div></div>
+      <div class="card stat"><div class="num" id="kReach">0</div><small>alcance estimado no mês</small><div class="delta">projeção com a rotina atual</div></div>
+      <div class="card stat"><div class="num" id="kLeads">0</div><small>contatos gerados no mês</small><div class="delta">WhatsApp + loja + e-commerce</div></div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>Checklist de hoje · 10 minutos</h3>
+        <p class="sub">Marque conforme executa. Tudo é salvo automaticamente no navegador.</p>
+        <div id="taskList"></div>
+        <button class="btn p sm" id="closeDay" style="margin-top:14px">Fechar o dia e registrar</button>
+      </div>
+      <div class="card">
+        <h3>Ritmo semanal recomendado</h3>
+        <p class="sub">A constância vale mais que o volume. Este é o mínimo viável de uma loja que cresce.</p>
+        <div id="ritmo"></div>
+        <div class="spark" id="spark"></div>
+        <p class="sub" style="margin:10px 0 0">Últimos 14 dias de execução da rotina.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDÁRIO -->
+  <section id="v-calendario" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <h3>Plano de conteúdo de 4 semanas</h3>
+      <p class="sub">Gerado a partir do seu tipo de negócio. Clique em um card para abrir a legenda no Estúdio.</p>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn sm" id="genCal">Gerar novo plano</button>
+        <span class="chip">📸 post</span><span class="chip rev">⭐ avaliação</span><span class="chip warn">📣 anúncio</span>
+      </div>
+    </div>
+    <div class="cal" id="calGrid"></div>
+  </section>
+
+  <!-- ESTÚDIO -->
+  <section id="v-estudio" class="hidden">
+    <div class="grid g2">
+      <div class="card">
+        <h3>Gerador de post</h3>
+        <p class="sub">Descreva o que aconteceu na loja hoje. O app monta legenda, hashtags e chamada.</p>
+        <div class="field"><label class="f">Tipo de conteúdo</label>
+          <select id="pType">
+            <option value="promo">Promoção do dia</option>
+            <option value="novidade">Novidade / lançamento</option>
+            <option value="bastidor">Bastidor da produção</option>
+            <option value="depoimento">Depoimento de cliente</option>
+            <option value="educativo">Dica / conteúdo educativo</option>
+            <option value="reativacao">Reativação de cliente antigo</option>
+          </select></div>
+        <div class="field"><label class="f">Produto ou assunto</label><input class="inp" id="pSubject" placeholder="Ex.: pão francês da fornada das 17h"></div>
+        <div class="field"><label class="f">Diferencial / oferta</label><input class="inp" id="pOffer" placeholder="Ex.: 2ª unidade com 30% off até sexta"></div>
+        <div class="field"><label class="f">Canal</label>
+          <select id="pChannel"><option>Instagram</option><option>WhatsApp Status</option><option>Facebook</option><option>Google Meu Negócio</option><option>TikTok</option></select></div>
+        <button class="btn p" id="genPost">Gerar legenda</button>
+      </div>
+      <div class="card">
+        <h3>Resultado</h3>
+        <p class="sub">Copie e publique. Ajuste o que quiser antes de postar.</p>
+        <div class="out" id="postOut">Preencha ao lado e clique em "Gerar legenda".</div>
+        <div style="display:flex;gap:9px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn sm" id="copyPost">Copiar texto</button>
+          <button class="btn sm" id="savePost">Salvar na biblioteca</button>
+        </div>
+        <h3 style="margin-top:20px">Biblioteca de posts</h3>
+        <div id="lib"><p class="sub">Nenhum post salvo ainda.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADS -->
+  <section id="v-ads" class="hidden">
+    <div class="grid g2">
+      <div class="card">
+        <h3>Montar anúncio local</h3>
+        <p class="sub">Poucos passos para impactar quem está perto da loja.</p>
+        <div class="field"><label class="f">Objetivo</label>
+          <select id="aGoal"><option value="whats">Mensagens no WhatsApp</option><option value="visita">Visitas à loja física</option><option value="site">Vendas no e-commerce</option></select></div>
+        <div class="field"><label class="f">Raio de alcance</label>
+          <select id="aRadius"><option value="3">3 km — bairro</option><option value="5" selected>5 km — região</option><option value="10">10 km — cidade</option></select></div>
+        <div class="field"><label class="f">Investimento por dia (R$)</label><input class="inp" id="aBudget" type="number" value="15" min="5"></div>
+        <div class="field"><label class="f">Duração (dias)</label><input class="inp" id="aDays" type="number" value="7" min="1"></div>
+        <div class="field"><label class="f">Público</label>
+          <select id="aAudience"><option>Vizinhança geral</option><option>Clientes que já compraram</option><option>Interesse no meu segmento</option></select></div>
+        <button class="btn p" id="simAd">Simular resultado</button>
+      </div>
+      <div class="card">
+        <h3>Projeção da campanha</h3>
+        <p class="sub">Estimativa baseada em médias de campanhas locais. Serve para decidir o orçamento, não é promessa de resultado.</p>
+        <div class="grid g2" id="adKpis"></div>
+        <div class="out" id="adPlan" style="margin-top:14px">Simule para ver o passo a passo da configuração.</div>
+        <button class="btn sm" id="saveAd" style="margin-top:12px">Registrar campanha no mês</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ECOMMERCE -->
+  <section id="v-ecommerce" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <h3>Trilha de alavancagem do e-commerce</h3>
+      <p class="sub">Marque o que já está feito. Cada item destravado aumenta o índice de presença digital e a conversão da loja online.</p>
+      <div class="bar"><i id="ecoBar" style="width:0%"></i></div>
+      <p class="sub" id="ecoPct" style="margin:8px 0 0">0% concluído</p>
+    </div>
+    <div class="tabs" id="ecoTabs"></div>
+    <div class="card"><div id="ecoList"></div></div>
+  </section>
+
+  <!-- REPUTAÇÃO -->
+  <section id="v-reputacao" class="hidden">
+    <div class="grid g3" style="margin-bottom:16px">
+      <div class="card stat"><div class="num" id="rAvg">0,0</div><small>nota média</small></div>
+      <div class="card stat"><div class="num" id="rCount">0</div><small>avaliações registradas</small></div>
+      <div class="card stat"><div class="num" id="rPend">0</div><small>pedidos de avaliação pendentes</small></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Pedir avaliação</h3>
+        <p class="sub">Gere a mensagem pronta para mandar no WhatsApp depois da compra.</p>
+        <div class="field"><label class="f">Nome do cliente</label><input class="inp" id="rName" placeholder="Ex.: Ana"></div>
+        <div class="field"><label class="f">O que ele comprou</label><input class="inp" id="rItem" placeholder="Ex.: bolo de cenoura"></div>
+        <button class="btn p" id="genAsk">Gerar mensagem</button>
+        <div class="out" id="askOut" style="margin-top:12px">—</div>
+        <button class="btn sm" id="copyAsk" style="margin-top:10px">Copiar</button>
+      </div>
+      <div class="card">
+        <h3>Registrar avaliação recebida</h3>
+        <p class="sub">Cada avaliação positiva vira prova social reutilizável nos posts.</p>
+        <div class="field"><label class="f">Cliente</label><input class="inp" id="revName" placeholder="Nome"></div>
+        <div class="field"><label class="f">Nota</label><select id="revStars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+        <div class="field"><label class="f">Comentário</label><textarea id="revText" placeholder="O que o cliente disse"></textarea></div>
+        <button class="btn p" id="addRev">Adicionar</button>
+        <div id="revList" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NIVEL -->
+  <section id="v-nivel" class="hidden">
+    <div class="grid g2" style="margin-bottom:16px">
+      <div class="card">
+        <h3>Nível do empreendimento</h3>
+        <p class="sub" id="lvlDesc">—</p>
+        <div style="display:flex;align-items:baseline;gap:12px;margin:6px 0 12px">
+          <span class="num" id="lvlName" style="font-size:26px;font-family:Sora">—</span>
+          <span class="chip" id="lvlScore">0 pts</span>
+        </div>
+        <div class="bar"><i id="lvlBar" style="width:0%"></i></div>
+        <p class="sub" style="margin-top:10px" id="lvlNext">—</p>
+      </div>
+      <div class="card">
+        <h3>Diagnóstico rápido</h3>
+        <p class="sub">Onde a empresa está forte e onde está parada no tempo.</p>
+        <div id="diag"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Próximas 5 ações de maior impacto</h3>
+      <p class="sub">Ordenadas por retorno esperado sobre o esforço.</p>
+      <div id="actions"></div>
+    </div>
+  </section>
+
+  <!-- RELATORIO -->
+  <section id="v-relatorio" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <h3>Relatório de fechamento do mês</h3>
+      <p class="sub">Este é o documento que justifica a assinatura: mostra o que foi feito, o que foi gerado e quanto custou.</p>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn p sm" id="printRep">Imprimir / salvar PDF</button>
+        <span class="chip" id="repPeriod">—</span>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="card stat"><div class="num" id="mPosts">0</div><small>publicações realizadas</small></div>
+      <div class="card stat"><div class="num" id="mReach">0</div><small>alcance estimado</small></div>
+      <div class="card stat"><div class="num" id="mLeads">0</div><small>contatos gerados</small></div>
+      <div class="card stat"><div class="num" id="mRoi">0x</div><small>retorno estimado sobre o investimento</small></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>Onde o dinheiro foi e o que voltou</h3>
+      <table style="margin-top:12px">
+        <thead><tr><th>Item</th><th>Antes do MarketWork</th><th>Com o MarketWork</th><th>Ganho</th></tr></thead>
+        <tbody id="repTable"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Resumo para o dono</h3>
+      <div class="out" id="repText">—</div>
+    </div>
+  </section>
+
+  <!-- CONFIG -->
+  <section id="v-config" class="hidden">
+    <div class="grid g2">
+      <div class="card">
+        <h3>Dados da empresa</h3>
+        <p class="sub">Usados para personalizar legendas, anúncios e o plano de conteúdo.</p>
+        <div class="field"><label class="f">Nome da empresa</label><input class="inp" id="cName"></div>
+        <div class="field"><label class="f">Segmento</label>
+          <select id="cSeg"><option>Padaria / alimentação</option><option>Moda e vestuário</option><option>Beleza e estética</option><option>Serviços / assistência técnica</option><option>Pet shop</option><option>Mercado / conveniência</option><option>Outro varejo</option></select></div>
+        <div class="field"><label class="f">Cidade</label><input class="inp" id="cCity"></div>
+        <div class="field"><label class="f">Ticket médio (R$)</label><input class="inp" id="cTicket" type="number"></div>
+        <div class="field"><label class="f">Meta de contatos no mês</label><input class="inp" id="cGoal" type="number"></div>
+        <div class="field"><label class="f">Mensalidade do plano (R$)</label><input class="inp" id="cFee" type="number"></div>
+        <button class="btn p" id="saveCfg">Salvar</button>
+      </div>
+      <div class="card">
+        <h3>Como o app calcula</h3>
+        <p class="sub">Transparência total com o assinante — nada aqui é número mágico.</p>
+        <div class="step"><span class="n">1</span><div><b>Alcance estimado</b><p>Publicações × alcance médio do canal + alcance pago das campanhas registradas.</p></div></div>
+        <div class="step"><span class="n">2</span><div><b>Contatos gerados</b><p>Percentual do alcance que costuma clicar em chamadas locais, ajustado pela sua reputação.</p></div></div>
+        <div class="step"><span class="n">3</span><div><b>Retorno estimado</b><p>Contatos × taxa de fechamento × ticket médio, comparado com o custo (plano + mídia).</p></div></div>
+        <div class="step"><span class="n">4</span><div><b>Índice de presença</b><p>Rotina executada, trilha de e-commerce, reputação e campanhas ativas.</p></div></div>
+        <p class="sub" style="margin-top:14px">Projeções servem para orientar decisão de orçamento. Substitua pelos números reais das plataformas quando integrar as contas.</p>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ ESTADO ============ */
+const KEY='marketwork_v1';
+const defaults={
+  biz:{name:'Padaria Bela Vista',seg:'Padaria / alimentação',city:'Londrina',ticket:45,goal:120,fee:149},
+  tasks:{}, history:[], posts:[], reviews:[], asks:0, campaigns:[], eco:{}, cal:null, lastDay:null, streak:0
+};
+let S=load();
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));return r?{...defaults,...r}:structuredClone(defaults)}catch(e){return structuredClone(defaults)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));renderAll()}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._i);t._i=setTimeout(()=>t.classList.remove('on'),2200)}
+const todayKey=()=>new Date().toISOString().slice(0,10);
+const fmt=n=>n.toLocaleString('pt-BR');
+const brl=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
+
+/* ============ CONTEÚDO POR SEGMENTO ============ */
+const SEG={
+ 'Padaria / alimentação':{itens:['fornada do dia','bolo caseiro','combo café da manhã','salgado assado','encomenda de festa'],gancho:'quentinho agora'},
+ 'Moda e vestuário':{itens:['peça nova da coleção','look do dia','promoção de tamanhos','provador virtual','combinação de peças'],gancho:'chegou hoje'},
+ 'Beleza e estética':{itens:['antes e depois','horário livre da semana','combo de serviços','dica de cuidado','indicação de produto'],gancho:'agenda aberta'},
+ 'Serviços / assistência técnica':{itens:['serviço concluído','prazo de entrega','orçamento sem compromisso','dica de manutenção','garantia'],gancho:'resolvido no mesmo dia'},
+ 'Pet shop':{itens:['banho e tosa','pet da semana','ração em oferta','dica de cuidado','brinquedo novo'],gancho:'vaga para hoje'},
+ 'Mercado / conveniência':{itens:['oferta do dia','cesta da semana','produto novo','delivery no bairro','hortifruti fresco'],gancho:'só hoje'},
+ 'Outro varejo':{itens:['produto destaque','novidade da semana','condição especial','dica de uso','kit combinado'],gancho:'disponível agora'}
+};
+const seg=()=>SEG[S.biz.seg]||SEG['Outro varejo'];
+
+const TASKS=[
+ {id:'foto',t:'Tirar 1 foto do dia na loja',d:'30 segundos. Produto, bastidor ou cliente feliz (com permissão).'},
+ {id:'post',t:'Publicar 1 post pelo Estúdio',d:'Use a legenda gerada e publique no canal principal.'},
+ {id:'status',t:'Postar no status do WhatsApp',d:'Mesmo conteúdo, público que já te conhece.'},
+ {id:'aval',t:'Pedir 2 avaliações a clientes',d:'Mensagem pronta na aba Reputação.'},
+ {id:'resp',t:'Responder mensagens e comentários',d:'Responder em até 1h dobra a chance de venda.'},
+ {id:'ads',t:'Conferir a campanha ativa',d:'Olhe gasto do dia e mensagens recebidas.'}
+];
+
+const ECO=[
+ {g:'Vitrine',items:[
+  {id:'e1',t:'Fotos claras em todos os produtos',d:'Fundo limpo, luz natural, 3 ângulos nos itens campeões.'},
+  {id:'e2',t:'Descrição com medida, prazo e benefício',d:'Elimina a dúvida que trava a compra online.'},
+  {id:'e3',t:'Preço e frete visíveis sem cadastro',d:'Preço escondido é a maior causa de abandono.'},
+  {id:'e4',t:'Catálogo do WhatsApp Business atualizado',d:'Vira sua loja para quem já conversa com você.'}]},
+ {g:'Conversão',items:[
+  {id:'e5',t:'Checkout em até 3 telas',d:'Cada campo a menos aumenta a finalização.'},
+  {id:'e6',t:'Pix com desconto automático',d:'Reduz custo de taxa e acelera o caixa.'},
+  {id:'e7',t:'Recuperação de carrinho por WhatsApp',d:'Mensagem em até 2h recupera boa parte das vendas perdidas.'},
+  {id:'e8',t:'Prova social na página do produto',d:'Puxe as avaliações reais registradas no app.'}]},
+ {g:'Tráfego',items:[
+  {id:'e9',t:'Link da loja na bio de todas as redes',d:'Um link único com os destinos principais.'},
+  {id:'e10',t:'Google Meu Negócio completo',d:'Horário, fotos, produtos e respostas às avaliações.'},
+  {id:'e11',t:'Post semanal levando para a loja online',d:'Conteúdo sem link não gera venda online.'},
+  {id:'e12',t:'Campanha local ativa apontando para o site',d:'Configure na aba Anúncios locais.'}]},
+ {g:'Recompra',items:[
+  {id:'e13',t:'Lista de clientes organizada',d:'Nome, o que comprou e quando. Base do faturamento previsível.'},
+  {id:'e14',t:'Mensagem de reativação a cada 30 dias',d:'Cliente antigo custa muito menos que cliente novo.'},
+  {id:'e15',t:'Programa simples de fidelidade',d:'A cada 5 compras, 1 benefício claro.'},
+  {id:'e16',t:'Kit ou combo para elevar o ticket',d:'Aumenta o valor médio sem precisar de mais clientes.'}]}
+];
+
+/* ============ NAVEGAÇÃO ============ */
+const TITLES={
+ hoje:['Rotina de hoje','10 minutos por dia para manter a empresa visível.'],
+ calendario:['Calendário de conteúdo','Quatro semanas planejadas — sem travar na frente da tela.'],
+ estudio:['Estúdio de posts','Legenda, hashtags e chamada prontas em segundos.'],
+ ads:['Anúncios locais','Alcance quem está a poucos quilômetros da sua porta.'],
+ ecommerce:['Alavancagem do e-commerce','A trilha que transforma catálogo parado em venda online.'],
+ reputacao:['Reputação','Transforme clientes satisfeitos em autoridade pública.'],
+ nivel:['Nível do empreendimento','Diagnóstico e próximas ações de maior impacto.'],
+ relatorio:['Relatório do mês','A prova de que a assinatura se pagou.'],
+ config:['Configurações','Personalize o app com os dados do seu negócio.']
+};
+document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.navbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const v=b.dataset.v;
+  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('v-'+v).classList.remove('hidden');
+  document.getElementById('vTitle').textContent=TITLES[v][0];
+  document.getElementById('vSub').textContent=TITLES[v][1];
+  document.getElementById('side').classList.remove('open');
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+document.getElementById('menuBtn').onclick=()=>document.getElementById('side').classList.toggle('open');
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Apagar todos os dados salvos deste app?')){localStorage.removeItem(KEY);S=structuredClone(defaults);save();toast('Dados reiniciados')}};
+
+/* ============ MÉTRICAS ============ */
+function metrics(){
+  const done=S.history.reduce((a,d)=>a+d.done,0);
+  const posts=S.history.reduce((a,d)=>a+(d.tasks.includes('post')?1:0)+(d.tasks.includes('status')?1:0),0);
+  const ecoDone=Object.values(S.eco).filter(Boolean).length;
+  const rev=S.reviews.length, avg=rev?S.reviews.reduce((a,r)=>a+r.stars,0)/rev:0;
+  const paid=S.campaigns.reduce((a,c)=>a+c.budget*c.days,0);
+  const paidReach=S.campaigns.reduce((a,c)=>a+c.reach,0);
+  const organic=posts*230+rev*90+ecoDone*140;
+  const reach=organic+paidReach;
+  const quality=1+(ecoDone/16)*0.6+(avg>=4.5?0.25:avg>=4?0.1:0);
+  const leads=Math.round(reach*0.012*quality);
+  const revenue=leads*0.15*(S.biz.ticket||40);
+  const cost=(S.biz.fee||0)+paid;
+  const roi=cost?revenue/cost:0;
+  const score=Math.min(100,Math.round(
+    Math.min(30,done*1.1)+Math.min(25,(ecoDone/16)*25)+Math.min(20,rev*1.6)+
+    Math.min(15,S.campaigns.length*5)+Math.min(10,S.posts.length*1.5)));
+  return {done,posts,reach,leads,revenue,cost,roi,score,ecoDone,rev,avg,paid,paidReach};
+}
+
+/* ============ HOJE ============ */
+function todayState(){S.tasks[todayKey()]=S.tasks[todayKey()]||[];return S.tasks[todayKey()]}
+function renderHoje(){
+  const t=todayState(),m=metrics();
+  document.getElementById('taskList').innerHTML=TASKS.map(x=>{
+    const on=t.includes(x.id);
+    return `<div class="row ${on?'done':''}"><input type="checkbox" data-task="${x.id}" ${on?'checked':''}>
+      <div class="t"><b>${x.t}</b><span>${x.d}</span></div></div>`}).join('');
+  document.querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{
+    const id=c.dataset.task,arr=todayState();
+    const i=arr.indexOf(id); i>-1?arr.splice(i,1):arr.push(id); save();
+  });
+  document.getElementById('kTasks').textContent=t.length+'/'+TASKS.length;
+  document.getElementById('kTasksBar').style.width=(t.length/TASKS.length*100)+'%';
+  document.getElementById('kScore').textContent=m.score;
+  document.getElementById('kScoreDelta').textContent=m.score>=70?'nível avançado de presença':m.score>=40?'em evolução — siga a rotina':'começando agora';
+  document.getElementById('kReach').textContent=fmt(m.reach);
+  document.getElementById('kLeads').textContent=fmt(m.leads);
+  document.getElementById('streakChip').textContent='🔥 sequência: '+S.streak+' dia'+(S.streak===1?'':'s');
+
+  // ritmo semanal recomendado
+  document.getElementById('ritmo').innerHTML='';
+  [['Segunda','Post de oferta + status do WhatsApp'],['Terça','Bastidor da produção'],['Quarta','Pedir avaliação a 5 clientes'],
+   ['Quinta','Post educativo com link da loja'],['Sexta','Oferta de fim de semana + reforço no anúncio'],
+   ['Sábado','Depoimento de cliente'],['Domingo','Apenas responder mensagens']]
+   .forEach(([d,x])=>{document.getElementById('ritmo').insertAdjacentHTML('beforeend',
+    `<div class="row"><span class="chip">${d.slice(0,3)}</span><div class="t"><b>${x}</b></div></div>`)});
+
+  const last=S.history.slice(-14);
+  document.getElementById('spark').innerHTML=Array.from({length:14},(_,i)=>{
+    const h=last[i]?Math.max(8,last[i].done/TASKS.length*100):6;
+    return `<i style="height:${h}%;opacity:${last[i]?.85:.18}"></i>`}).join('');
+}
+document.getElementById('closeDay').onclick=()=>{
+  const k=todayKey(),t=todayState();
+  if(!t.length)return toast('Marque pelo menos uma tarefa');
+  S.history=S.history.filter(h=>h.date!==k);
+  S.history.push({date:k,done:t.length,tasks:[...t]});
+  if(S.lastDay!==k){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=(S.lastDay===y)?S.streak+1:1;S.lastDay=k}
+  save();toast('Dia registrado. Rotina mantida!');
+};
+
+/* ============ CALENDÁRIO ============ */
+function genCal(){
+  const s=seg(),types=[
+    {k:'post',l:'📸',tpl:i=>`Post: ${s.itens[i%s.itens.length]}`},
+    {k:'rev',l:'⭐',tpl:()=>'Pedir 5 avaliações'},
+    {k:'ad',l:'📣',tpl:()=>'Reforçar anúncio local'}];
+  const out=[];
+  for(let d=0;d<28;d++){
+    const dow=(new Date(Date.now()+d*864e5)).getDay();
+    const items=[];
+    if(dow!==0)items.push({k:'post',t:types[0].tpl(d)});
+    if(dow===3)items.push({k:'rev',t:'Pedir 5 avaliações'});
+    if(dow===5)items.push({k:'ad',t:'Reforçar anúncio de fim de semana'});
+    out.push(items);
+  }
+  S.cal=out;save();toast('Plano de 4 semanas gerado');
+}
+document.getElementById('genCal').onclick=genCal;
+function renderCal(){
+  if(!S.cal){document.getElementById('calGrid').innerHTML='<p class="sub" style="grid-column:1/-1">Clique em "Gerar novo plano".</p>';return}
+  const dows=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  let html=dows.map(d=>`<div class="dow">${d}</div>`).join('');
+  const start=new Date(); const off=start.getDay();
+  for(let i=0;i<off;i++)html+='<div class="day" style="opacity:.25"></div>';
+  S.cal.forEach((items,i)=>{
+    const dt=new Date(Date.now()+i*864e5);
+    html+=`<div class="day ${i===0?'today':''}"><div class="d">${dt.getDate()}/${dt.getMonth()+1}</div>`+
+      items.map(x=>`<span class="pill ${x.k==='rev'?'rev':x.k==='ad'?'ad':''}" data-cal="${x.t}">${x.t}</span>`).join('')+`</div>`;
+  });
+  const g=document.getElementById('calGrid');g.innerHTML=html;
+  g.querySelectorAll('[data-cal]').forEach(p=>p.onclick=()=>{
+    document.querySelector('[data-v=estudio]').click();
+    document.getElementById('pSubject').value=p.dataset.cal.replace('Post: ','');
+    toast('Assunto enviado para o Estúdio');
+  });
+}
+
+/* ============ ESTÚDIO ============ */
+const TPL={
+ promo:(b,s,o,c)=>`🔥 ${s.toUpperCase()} — só na ${b.name}!\n\n${o||'Condição especial enquanto durar o estoque.'}\nAqui em ${b.city}, feito para quem é da região.\n\n📍 Passa na loja ou chama no WhatsApp que a gente separa pra você.`,
+ novidade:(b,s,o,c)=>`✨ Chegou: ${s}\n\n${o||'Novidade da semana na loja.'}\nQuem acompanha a ${b.name} vê primeiro.\n\n👉 Chama no direct pra garantir o seu.`,
+ bastidor:(b,s,o,c)=>`Por trás de ${s} 👇\n\nÉ isso que a gente faz todo dia na ${b.name}, sem atalho.\n${o||'Cuidado no processo é o que muda o resultado.'}\n\nVem ver de perto — ${b.city}.`,
+ depoimento:(b,s,o,c)=>`⭐⭐⭐⭐⭐ Cliente falando sobre ${s}\n\n"${o||'Atendimento rápido e produto de qualidade.'}"\n\nObrigado pela confiança! Quem também já provou, marca a gente. 💙`,
+ educativo:(b,s,o,c)=>`Você sabia? Sobre ${s} 👇\n\n${o||'Uma dica simples que evita erro na hora de escolher.'}\n\nSalva esse post e chama a ${b.name} quando precisar. Estamos em ${b.city}.`,
+ reativacao:(b,s,o,c)=>`Faz tempo que a gente não te vê 👀\n\n${s} está te esperando na ${b.name}.\n${o||'Condição especial para quem volta essa semana.'}\n\nResponde essa mensagem que eu já separo.`
+};
+const TAGS={'Padaria / alimentação':'#padaria #paofresco #comidadeverdade','Moda e vestuário':'#moda #lookdodia #modafeminina',
+ 'Beleza e estética':'#beleza #autocuidado #estetica','Serviços / assistência técnica':'#assistenciatecnica #servicos #conserto',
+ 'Pet shop':'#petshop #cachorro #gato','Mercado / conveniência':'#mercado #ofertas #delivery','Outro varejo':'#comerciolocal #varejo'};
+const CTA={'Instagram':'Salva e compartilha com quem precisa ver.','WhatsApp Status':'Responde esse status pra garantir.',
+ 'Facebook':'Comenta EU QUERO que a gente te chama.','Google Meu Negócio':'Clique em "Como chegar" e venha conferir.','TikTok':'Segue pra ver os bastidores todo dia.'};
+document.getElementById('genPost').onclick=()=>{
+  const s=document.getElementById('pSubject').value.trim()||seg().itens[0];
+  const o=document.getElementById('pOffer').value.trim();
+  const ty=document.getElementById('pType').value,ch=document.getElementById('pChannel').value;
+  const txt=TPL[ty](S.biz,s,o,ch)+`\n\n${CTA[ch]}\n\n${TAGS[S.biz.seg]||'#comerciolocal'} #${S.biz.city.toLowerCase().replace(/\s/g,'')} #${S.biz.name.toLowerCase().replace(/[^a-z0-9]/g,'')}`;
+  document.getElementById('postOut').textContent=txt;
+};
+document.getElementById('copyPost').onclick=()=>{navigator.clipboard.writeText(document.getElementById('postOut').textContent);toast('Legenda copiada')};
+document.getElementById('savePost').onclick=()=>{
+  const t=document.getElementById('postOut').textContent;
+  if(t.length<40)return toast('Gere uma legenda primeiro');
+  S.posts.unshift({t,ch:document.getElementById('pChannel').value,d:todayKey()});save();toast('Salvo na biblioteca');
+};
+function renderLib(){
+  const el=document.getElementById('lib');
+  if(!S.posts.length){el.innerHTML='<p class="sub">Nenhum post salvo ainda.</p>';return}
+  el.innerHTML=S.posts.slice(0,6).map((p,i)=>`<div class="row"><span class="chip">${p.ch}</span>
+    <div class="t"><b>${p.t.split('\n')[0].slice(0,44)}</b><span>${p.d}</span></div>
+    <button class="btn sm" data-cp="${i}">Copiar</button></div>`).join('');
+  el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(S.posts[b.dataset.cp].t);toast('Copiado')});
+}
+
+/* ============ ADS ============ */
+function simAd(){
+  const b=+document.getElementById('aBudget').value||10,d=+document.getElementById('aDays').value||7;
+  const r=+document.getElementById('aRadius').value,goal=document.getElementById('aGoal').value;
+  const cpm=r==3?11:r==5?13:16;
+  const reach=Math.round(b*d/cpm*1000);
+  const ctr=goal==='whats'?0.032:goal==='visita'?0.021:0.017;
+  const clicks=Math.round(reach*ctr);
+  const conv=goal==='site'?0.035:0.22;
+  const sales=Math.max(1,Math.round(clicks*conv));
+  const rev=sales*(S.biz.ticket||40);
+  document.getElementById('adKpis').innerHTML=[
+   ['Alcance estimado',fmt(reach)],['Cliques / contatos',fmt(clicks)],
+   ['Vendas estimadas',fmt(sales)],['Retorno estimado',brl(rev)]]
+   .map(([l,v])=>`<div class="card stat" style="padding:14px"><div class="num" style="font-size:22px">${v}</div><small>${l}</small></div>`).join('');
+  const dest=goal==='whats'?'WhatsApp com mensagem automática de boas-vindas':goal==='visita'?'perfil da loja com endereço e "Como chegar"':'página do produto na loja online';
+  document.getElementById('adPlan').textContent=
+`PASSO A PASSO (${d} dias · ${brl(b*d)} no total)
+
+1. Objetivo: ${goal==='whats'?'mensagens':goal==='visita'?'tráfego para a loja física':'vendas no site'}.
+2. Local: raio de ${r} km ao redor de ${S.biz.name}, em ${S.biz.city}.
+3. Público: ${document.getElementById('aAudience').value}.
+4. Criativo: use o melhor post da sua biblioteca (o que teve mais salvamentos).
+5. Destino do clique: ${dest}.
+6. Orçamento: ${brl(b)} por dia durante ${d} dias.
+7. No 3º dia: se o custo por contato passar de ${brl(Math.max(2,b*3/Math.max(1,Math.round(clicks*3/d))))}, troque o criativo antes de aumentar a verba.`;
+  return {budget:b,days:d,radius:r,reach,clicks,sales};
+}
+document.getElementById('simAd').onclick=()=>{simAd();toast('Projeção atualizada')};
+document.getElementById('saveAd').onclick=()=>{const c=simAd();S.campaigns.unshift({...c,date:todayKey()});save();toast('Campanha registrada no mês')};
+
+/* ============ ECOMMERCE ============ */
+let ecoTab=0;
+function renderEco(){
+  document.getElementById('ecoTabs').innerHTML=ECO.map((g,i)=>`<button class="tab ${i===ecoTab?'on':''}" data-eco="${i}">${g.g}</button>`).join('');
+  document.querySelectorAll('[data-eco]').forEach(b=>b.onclick=()=>{ecoTab=+b.dataset.eco;renderEco()});
+  document.getElementById('ecoList').innerHTML=ECO[ecoTab].items.map(x=>{
+    const on=!!S.eco[x.id];
+    return `<div class="row ${on?'done':''}"><input type="checkbox" data-e="${x.id}" ${on?'checked':''}>
+      <div class="t"><b>${x.t}</b><span>${x.d}</span></div></div>`}).join('');
+  document.querySelectorAll('[data-e]').forEach(c=>c.onchange=()=>{S.eco[c.dataset.e]=c.checked;save()});
+  const n=Object.values(S.eco).filter(Boolean).length,p=Math.round(n/16*100);
+  document.getElementById('ecoBar').style.width=p+'%';
+  document.getElementById('ecoPct').textContent=`${p}% concluído — ${n} de 16 alavancas ativas`;
+}
+
+/* ============ REPUTAÇÃO ============ */
+document.getElementById('genAsk').onclick=()=>{
+  const n=document.getElementById('rName').value.trim()||'tudo bem',i=document.getElementById('rItem').value.trim()||'sua compra';
+  document.getElementById('askOut').textContent=
+`Oi ${n}! Aqui é da ${S.biz.name} 💙
+
+Que bom te ver por aqui. Ficou tudo certo com ${i}?
+
+Se puder deixar uma avaliação rápida no Google, ajuda demais um comércio local de ${S.biz.city} a ser encontrado por mais gente. Leva 30 segundos:
+👉 [cole aqui o link da sua avaliação]
+
+Obrigado de verdade!`;
+  S.asks++;save();
+};
+document.getElementById('copyAsk').onclick=()=>{navigator.clipboard.writeText(document.getElementById('askOut').textContent);toast('Mensagem copiada')};
+document.getElementById('addRev').onclick=()=>{
+  const n=document.getElementById('revName').value.trim();if(!n)return toast('Informe o cliente');
+  S.reviews.unshift({n,stars:+document.getElementById('revStars').value,t:document.getElementById('revText').value.trim(),d:todayKey()});
+  document.getElementById('revName').value='';document.getElementById('revText').value='';save();toast('Avaliação registrada');
+};
+function renderRep(){
+  const n=S.reviews.length,avg=n?S.reviews.reduce((a,r)=>a+r.stars,0)/n:0;
+  document.getElementById('rAvg').textContent=avg.toFixed(1).replace('.',',');
+  document.getElementById('rCount').textContent=n;
+  document.getElementById('rPend').textContent=Math.max(0,S.asks-n);
+  document.getElementById('revList').innerHTML=n?S.reviews.slice(0,5).map((r,i)=>
+    `<div class="row"><span class="chip ok">${'★'.repeat(r.stars)}</span>
+     <div class="t"><b>${r.n}</b><span>${r.t||'sem comentário'}</span></div>
+     <button class="btn sm" data-rp="${i}">Virar post</button></div>`).join('')
+    :'<p class="sub">Nenhuma avaliação registrada.</p>';
+  document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{
+    const r=S.reviews[b.dataset.rp];
+    document.querySelector('[data-v=estudio]').click();
+    document.getElementById('pType').value='depoimento';
+    document.getElementById('pSubject').value=`o atendimento na ${S.biz.name}`;
+    document.getElementById('pOffer').value=r.t||'Atendimento excelente!';
+    document.getElementById('genPost').click();toast('Depoimento virou post');
+  });
+}
+
+/* ============ NÍVEL ============ */
+const LEVELS=[[0,'Invisível','A empresa existe, mas o digital não sabe disso.'],
+ [25,'Despertando','Já aparece, mas sem constância nem prova social.'],
+ [50,'Consistente','Rotina rodando e reputação começando a trabalhar por você.'],
+ [75,'Referência local','Reconhecida no bairro, com canal próprio de demanda.']];
+function renderNivel(){
+  const m=metrics();
+  let idx=0;LEVELS.forEach((l,i)=>{if(m.score>=l[0])idx=i});
+  const nxt=LEVELS[idx+1];
+  document.getElementById('lvlName').textContent=LEVELS[idx][1];
+  document.getElementById('lvlDesc').textContent=LEVELS[idx][2];
+  document.getElementById('lvlScore').textContent=m.score+' pts';
+  document.getElementById('lvlBar').style.width=m.score+'%';
+  document.getElementById('lvlNext').textContent=nxt?`Faltam ${nxt[0]-m.score} pontos para "${nxt[1]}".`:'Nível máximo — foque em manter a constância e escalar a mídia.';
+  const d=[
+   ['Constância de publicação',Math.min(100,m.posts*7),'Publicar 5x por semana'],
+   ['Loja online preparada',Math.round(m.ecoDone/16*100),'Completar a trilha de e-commerce'],
+   ['Prova social',Math.min(100,m.rev*10),'Chegar a 10 avaliações registradas'],
+   ['Mídia paga local',Math.min(100,S.campaigns.length*34),'Manter 1 campanha ativa por mês']];
+  document.getElementById('diag').innerHTML=d.map(([l,v,h])=>
+   `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px">
+    <b style="font-family:Sora;font-weight:600">${l}</b><span style="color:var(--muted)">${v}%</span></div>
+    <div class="bar"><i style="width:${v}%"></i></div>
+    <p class="sub" style="margin:6px 0 0">${v<60?'Ação: '+h:'Bom nível — mantenha.'}</p></div>`).join('');
+  const acts=[...d].sort((a,b)=>a[1]-b[1]).map(x=>x[2]);
+  const extra=['Subir o ticket com um combo ou kit','Reativar clientes que não compram há 30 dias'];
+  document.getElementById('actions').innerHTML=[...acts,...extra].slice(0,5)
+   .map((a,i)=>`<div class="step"><span class="n">${i+1}</span><div><b>${a}</b><p>${['Impacto alto · esforço baixo','Impacto alto · esforço médio','Impacto médio · esforço baixo','Impacto médio · esforço médio','Impacto alto · esforço médio'][i]}</p></div></div>`).join('');
+}
+
+/* ============ RELATÓRIO ============ */
+function renderReport(){
+  const m=metrics(),d=new Date();
+  document.getElementById('repPeriod').textContent=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  document.getElementById('mPosts').textContent=m.posts;
+  document.getElementById('mReach').textContent=fmt(m.reach);
+  document.getElementById('mLeads').textContent=fmt(m.leads);
+  document.getElementById('mRoi').textContent=(m.roi?m.roi.toFixed(1):'0').replace('.',',')+'x';
+  const rows=[
+   ['Tempo dedicado ao marketing','Horas soltas, sem plano','~10 min por dia com checklist','Rotina previsível'],
+   ['Publicações no mês','0 a 2, sem constância',m.posts+' publicações','+'+Math.max(0,m.posts-2)],
+   ['Alcance','Só quem passa na porta',fmt(m.reach)+' pessoas',fmt(m.reach)+' a mais'],
+   ['Contatos gerados','Não medido',fmt(m.leads)+' contatos',fmt(m.leads)],
+   ['Reputação','Perfil sem avaliações',m.rev+' avaliações · nota '+m.avg.toFixed(1).replace('.',','),'Prova social ativa'],
+   ['Custo','Agência: R$ 1.200+/mês',brl(m.cost)+' (plano + mídia)','Economia de '+brl(Math.max(0,1200-m.cost))]];
+  document.getElementById('repTable').innerHTML=rows.map(r=>
+   `<tr><td><b>${r[0]}</b></td><td style="color:var(--muted)">${r[1]}</td><td>${r[2]}</td><td class="pos">${r[3]}</td></tr>`).join('');
+  document.getElementById('repText').textContent=
+`${S.biz.name} — fechamento de ${d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}
+
+Executamos ${m.done} tarefas de rotina e ${m.posts} publicações, alcançando cerca de ${fmt(m.reach)} pessoas na região de ${S.biz.city}.
+Isso gerou aproximadamente ${fmt(m.leads)} contatos qualificados, que a um ticket médio de ${brl(S.biz.ticket||0)} representam ${brl(m.revenue)} em receita estimada.
+
+Investimento total do mês: ${brl(m.cost)} (assinatura ${brl(S.biz.fee||0)} + mídia ${brl(m.paid)}).
+Retorno estimado: ${(m.roi||0).toFixed(1).replace('.',',')}x sobre o investido.
+
+Reputação: ${m.rev} avaliações registradas, nota média ${m.avg.toFixed(1).replace('.',',')}.
+Loja online: ${m.ecoDone} de 16 alavancas de e-commerce ativas.
+Índice de presença digital: ${m.score}/100.
+
+Próximo mês: manter a rotina diária, completar as alavancas pendentes de e-commerce e sustentar ao menos uma campanha local ativa.`;
+}
+document.getElementById('printRep').onclick=()=>window.print();
+
+/* ============ CONFIG ============ */
+function fillCfg(){
+  cName.value=S.biz.name;cSeg.value=S.biz.seg;cCity.value=S.biz.city;
+  cTicket.value=S.biz.ticket;cGoal.value=S.biz.goal;cFee.value=S.biz.fee;
+}
+document.getElementById('saveCfg').onclick=()=>{
+  S.biz={name:cName.value||'Minha Empresa',seg:cSeg.value,city:cCity.value||'sua cidade',
+    ticket:+cTicket.value||40,goal:+cGoal.value||100,fee:+cFee.value||0};
+  S.cal=null;save();toast('Dados salvos — conteúdos atualizados');
+};
+
+/* ============ RENDER ============ */
+function renderAll(){
+  document.getElementById('bizName').textContent=S.biz.name;
+  const m=metrics();
+  document.getElementById('sideGoal').textContent=`${fmt(m.leads)} de ${fmt(S.biz.goal)} contatos gerados`;
+  document.getElementById('sideBar').style.width=Math.min(100,m.leads/(S.biz.goal||1)*100)+'%';
+  renderHoje();renderCal();renderLib();renderEco();renderRep();renderNivel();renderReport();
+}
+fillCfg();
+if(!S.cal)genCal();else save();
+</script>
+</body>
+</html>
